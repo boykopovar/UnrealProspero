@@ -32,6 +32,7 @@
 #include "RHIStats.h"
 #include "RenderResource.h"
 #include "RenderingThread.h"
+#include "HDRHelper.h"
 #include <stdexcept>
 #include <set>
 #include <limits>
@@ -40,6 +41,7 @@
 #include <bit>
 #include "UnrealProspero/Kernel/Result.h"
 #include "prx/libSceAgc/libSceAgc.hpp"
+#include "prx/libSceSystemService/include/SystemService.hpp"
 
 namespace UnrealProspero::RHI
 {
@@ -93,6 +95,41 @@ namespace UnrealProspero::RHI
         height = status.fullHeight;
     }
 
+    void DynamicRHI::RHIGetDisplaysInformation(FDisplayInformationArray& outDisplayInformation)
+    {
+        const auto output = Video::Output::AcquirePrimary();
+        const auto resolution = output->GetResolution();
+        const bool hdr = output->IsHdrActive();
+        GRHISupportsHDROutput = hdr;
+        FDisplayInformation display;
+        display.DesktopCoordinates = FIntRect(0, 0, static_cast<int32>(resolution.fullWidth), static_cast<int32>(resolution.fullHeight));
+        display.bHDRSupported = hdr;
+        if (hdr)
+        {
+            float minLuminance = 0.0f;
+            float maxLuminance = 1000.0f;
+            float maxFullFrameLuminance = 1000.0f;
+            SystemServiceHdrToneMapLuminance luminance{};
+            if (sceSystemServiceGetHdrToneMapLuminance(&luminance) == 0 && std::isfinite(luminance.max_tone_map_luminance) && luminance.max_tone_map_luminance >= 1.0f)
+            {
+                maxLuminance = luminance.max_tone_map_luminance;
+                if (std::isfinite(luminance.min_tone_map_luminance) && luminance.min_tone_map_luminance >= 0.0f && luminance.min_tone_map_luminance < maxLuminance) minLuminance = luminance.min_tone_map_luminance;
+                maxFullFrameLuminance = std::isfinite(luminance.max_full_frame_tone_map_luminance) && luminance.max_full_frame_tone_map_luminance >= 1.0f && luminance.max_full_frame_tone_map_luminance <= maxLuminance ? luminance.max_full_frame_tone_map_luminance : maxLuminance;
+            }
+            display.MinimumLuminanceInNits = minLuminance;
+            display.MaximumLuminanceInNits = maxLuminance;
+            display.MaximumFullFrameLuminanceInNits = maxFullFrameLuminance;
+            display.LimitingColorSpace = UE::Color::FColorSpace::GetP3D65();
+        }
+        outDisplayInformation.Add(display);
+    }
+
+    void DynamicRHI::RHIHandleDisplayChange()
+    {
+        if (!initialized || shutDown) throw std::runtime_error("Display change handling requires an initialized device");
+        GRHISupportsHDROutput = Video::Output::AcquirePrimary()->IsHdrActive();
+    }
+
     void DynamicRHI::RHIGetTextureMemoryStats(FTextureMemoryStats& statistics)
     {
         if (!initialized || shutDown) throw std::runtime_error("Texture memory statistics require an initialized device");
@@ -125,6 +162,7 @@ namespace UnrealProspero::RHI
         ConfigurePixelFormats();
         ConfigureDeviceLimits();
         ConfigureTransitionStorage();
+        GRHISupportsHDROutput = Video::Output::AcquirePrimary()->IsHdrActive();
         frameProfiler = std::make_unique<FrameProfiler>();
         initialized = true;
         FRenderResource::InitPreRHIResources();

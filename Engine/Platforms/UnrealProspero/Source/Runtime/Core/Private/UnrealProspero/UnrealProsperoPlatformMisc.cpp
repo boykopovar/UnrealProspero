@@ -62,6 +62,12 @@ int32 FUnrealProsperoPlatformMisc::NumberOfCoresIncludingHyperthreads()
     return UnrealProspero::Kernel::SystemConfiguration::LogicalProcessorCount();
 }
 
+void FUnrealProsperoPlatformMisc::ChooseHDRDeviceAndColorGamut(uint32, uint32 displayNitLevel, EDisplayOutputFormat& outputDevice, EDisplayColorGamut& colorGamut)
+{
+    outputDevice = displayNitLevel >= 2000 ? EDisplayOutputFormat::HDR_ACES_2000nit_ST2084 : EDisplayOutputFormat::HDR_ACES_1000nit_ST2084;
+    colorGamut = EDisplayColorGamut::Rec2020_D65;
+}
+
 #if UNREALPROSPERO_TARGET_PS5
 const TCHAR* FUnrealProsperoPlatformMisc::RootDir()
 {

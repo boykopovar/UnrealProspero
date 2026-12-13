@@ -1,4 +1,5 @@
 #include "UnrealProspero/RHI/Device/DeviceLimits.h"
+#include "RHIDefinitions.h"
 #include "RHIGlobals.h"
 #include <stdexcept>
 
@@ -12,6 +13,8 @@ namespace UnrealProspero::RHI
         GRHIGlobals.SupportsNative16BitOps = true;
         GRHISupportsRHIThread = true;
 #endif
+        GRHIVendorId = static_cast<uint32>(EGpuVendorId::Amd);
+        GRHIHDRDisplayOutputFormat = PF_A2B10G10R10;
         GRHISupportsAsyncTextureCreation = true;
         GSupportsVolumeTextureRendering = true;
         GMaxTextureDimensions = DeviceLimits::Texture2D;

@@ -22,6 +22,7 @@ struct FUnrealProsperoPlatformMisc : FGenericPlatformMisc
     static CORE_API void PromptForRemoteDebugging(bool isEnsure);
     static CORE_API void MemoryBarrier();
     static CORE_API void LowLevelOutputDebugString(const TCHAR* message);
+    static CORE_API void ChooseHDRDeviceAndColorGamut(uint32 deviceId, uint32 displayNitLevel, EDisplayOutputFormat& outputDevice, EDisplayColorGamut& colorGamut);
 };
 
 using FPlatformMisc = FUnrealProsperoPlatformMisc;
