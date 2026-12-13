@@ -1,8 +1,6 @@
 import argparse
-import json
 import os
 from pathlib import Path
-import shutil
 import sys
 
 from unreal_prospero.engine import versions
@@ -28,8 +26,7 @@ def main():
     if output.exists():
         raise FileExistsError(f'SDK output must be a new directory: {output}')
     specification = versions()
-    for name in ('anydevkit', 'anycxx'):
-        checkout(specification[name], sources / name, [], work)
+    checkout(specification['anydevkit'], sources / 'anydevkit', [], work)
     cmake = str(options.cmake.resolve(strict=True)) if options.cmake is not None else require_tool('cmake')
     cc = require_tool(options.cc)
     cxx = require_tool(options.cxx)
@@ -44,28 +41,10 @@ def main():
     dependencies = output / 'dependencies'
     sdk_build = work / 'sdk'
     cache_options = ['-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON'] if os.environ.get('UNREALPROSPERO_CCACHE') is not None else []
-    run([cmake, '-S', sdk_source, '-B', sdk_build, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_C_COMPILER=' + cc, '-DCMAKE_CXX_COMPILER=' + cxx, '-DPython3_EXECUTABLE=' + str(python), '-DBUILD_TESTING=OFF', '-DANYDEVKIT_BUILD_DESKTOP_STARTUP=OFF', '-DANYDEVKIT_PACKAGE_VERSION=source-' + specification['anydevkit']['revision'][:12], *cache_options], sources, work, logs / 'sdk-configure.log')
+    run([cmake, '-S', sdk_source, '-B', sdk_build, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_C_COMPILER=' + cc, '-DCMAKE_CXX_COMPILER=' + cxx, '-DPython3_EXECUTABLE=' + str(python), '-DBUILD_TESTING=OFF', '-DANYDEVKIT_BUILD_DESKTOP_STARTUP=OFF', '-DANYDEVKIT_PACKAGE_VERSION=' + specification['anydevkit']['version'].removeprefix('v'), *cache_options], sources, work, logs / 'sdk-configure.log')
     run([cmake, '--build', sdk_build, '--parallel', options.jobs], sources, work, logs / 'sdk-build.log')
     run([cmake, '--install', sdk_build, '--component', 'sdk', '--prefix', sdk], sources, work, logs / 'sdk-install.log')
     run([python, sdk / 'tools/setup.py', dependencies, '--target', 'ps5', '--compiler', 'clang', '--anyps5-version', specification['anyps5']['version'], '--anycxx-version', specification['anycxx']['version'], '--cache', work / 'downloads'], sources, work, logs / 'sdk-dependencies.log')
-    cxx_source = sources / 'anycxx/libcxx/platform/anyps5'
-    cxx_build = work / 'anycxx'
-    cxx_install = work / 'anycxx-install'
-    if cxx_install.exists():
-        raise FileExistsError(f'C++ runtime installation must be a new directory: {cxx_install}')
-    run([cmake, '-S', cxx_source, '-B', cxx_build, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_TOOLCHAIN_FILE=' + str(cxx_source / 'cmake/toolchains/Ps5.cmake'), '-DANYLIBCXX_SYSROOT=' + str(dependencies / 'ps5/sysroot'), '-DCMAKE_INSTALL_PREFIX=' + str(cxx_install), '-DANYLIBCXX_PACKAGE_VERSION=' + specification['anycxx']['version'].removeprefix('v')], sources, work, logs / 'anycxx-configure.log')
-    run([cmake, '--build', cxx_build, '--target', 'cxx_static', '--parallel', options.jobs], sources, work, logs / 'anycxx-build.log')
-    for component in ('cxx-headers', 'anylibcxx'):
-        run([cmake, '--install', cxx_build, '--component', component], sources, work, logs / ('anycxx-install-' + component + '.log'))
-    target = dependencies / 'ps5/anycxx'
-    if target.is_symlink() or target.resolve().parent != (dependencies / 'ps5').resolve():
-        raise ValueError('C++ runtime output is outside the dependency directory')
-    shutil.rmtree(target)
-    shutil.copytree(cxx_install, target)
-    metadata_path = dependencies / 'dependencies.json'
-    metadata = json.loads(metadata_path.read_text(encoding='utf-8'))
-    metadata['sourceRevisions'] = {'anycxx': specification['anycxx']['revision']}
-    metadata_path.write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
     print(output, flush=True)
 
 

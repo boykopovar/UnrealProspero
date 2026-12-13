@@ -20,7 +20,6 @@ def main():
         return
     sdk = checkout(specification['anydevkit'], directory / 'anydevkit', [], work)
     run(['git', '-C', sdk, 'submodule', 'update', '--init', '--depth=1', '--filter=blob:none'], sdk, work, work / 'logs/anydevkit-submodules.log')
-    checkout(specification['anycxx'], directory / 'anycxx', ['libcxx', 'libcxxabi', 'libc', 'libunwind', 'runtimes', 'cmake', 'llvm/cmake', 'llvm/include/llvm/Config', 'compiler-rt/lib/builtins'], work)
 
 
 if __name__ == '__main__':

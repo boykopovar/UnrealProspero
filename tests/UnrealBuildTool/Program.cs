@@ -50,7 +50,7 @@ internal static class Program
             UnrealProsperoPlatformSdk sdk = (UnrealProsperoPlatformSdk)buildPlatform.GetSDK()!;
             if (sdk.HasRequiredManualSDK() != SDKStatus.Valid) throw new InvalidOperationException("Installed SDK was rejected: " + platforms[index]);
             if (!sdk.TryConvertVersionToInt(installation.CxxVersion, out ulong installed, null) || !sdk.TryConvertVersionToInt(sdk.GetMainVersion(), out ulong expected, null) || installed != expected) throw new InvalidOperationException("SDK version mismatch");
-            foreach (string invalid in new[] { "", "v0.1", "v0.1.9.0", "v0.1.9-preview", "v65536.0.0" })
+            foreach (string invalid in new[] { "", "v0.1", "v0.2.0.0", "v0.2.0-preview", "v65536.0.0" })
             {
                 if (sdk.TryConvertVersionToInt(invalid, out _, null)) throw new InvalidOperationException("Invalid SDK version accepted: " + invalid);
             }

@@ -7,15 +7,14 @@
   },
   "anydevkit": {
     "repository": "https://github.com/boykopovar/AnyDevKit.git",
-    "revision": "93efb282f31f3fe9273505280b2d39c191763fc8"
+    "revision": "575ca0a8328191319763a95acd252238c8ae3f47",
+    "version": "v0.1.8"
   },
   "anycxx": {
-    "repository": "https://github.com/boykopovar/llvm-cxx-ps.git",
-    "revision": "896f759654e13a00967cfd3f9827019d3e91cfba",
-    "version": "v0.1.9"
+    "version": "v0.2.0"
   },
   "anyps5": {
-    "version": "v0.1.4"
+    "version": "v0.1.6"
   },
   "nghttp2": {
     "repository": "https://github.com/nghttp2/nghttp2.git",
