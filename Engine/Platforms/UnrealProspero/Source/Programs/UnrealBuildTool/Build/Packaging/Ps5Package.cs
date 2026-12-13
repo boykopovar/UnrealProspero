@@ -17,6 +17,17 @@ public sealed class Ps5Package
     public string Output { get; }
     public string Workspace { get; }
 
+    public string Format { get; }
+
+    public static string ReadFormat(string projectDirectory)
+    {
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(SdkInstallation.RequireFile(Path.Combine(projectDirectory, "adk.json"))));
+        if (document.RootElement.GetProperty("schemaVersion").GetInt32() != 1) throw new InvalidDataException("Unsupported ADK project schema");
+        string? format = document.RootElement.GetProperty("targets").GetProperty("ps5").GetProperty("format").GetString();
+        if (format is not ("ffpfsc" or "pkg")) throw new InvalidDataException("Unsupported PS5 package format: " + format);
+        return format;
+    }
+
     public Ps5Package(string projectDirectory, string inputElf, string app0, string output, string workspace)
     {
         ProjectDirectory = SdkInstallation.RequireDirectory(Path.GetFullPath(projectDirectory));
@@ -25,10 +36,8 @@ public sealed class Ps5Package
         Output = Path.GetFullPath(output);
         Workspace = Path.GetFullPath(workspace);
         SdkInstallation.RequireFile(Path.Combine(App0, "sce_sys", "param.json"));
-        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(SdkInstallation.RequireFile(Path.Combine(ProjectDirectory, "adk.json"))));
-        if (document.RootElement.GetProperty("schemaVersion").GetInt32() != 1) throw new InvalidDataException("Unsupported ADK project schema");
-        document.RootElement.GetProperty("targets").GetProperty("ps5");
-        if (!Output.EndsWith(".ffpfsc", StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Expected an ffpfsc output", nameof(output));
+        Format = ReadFormat(ProjectDirectory);
+        if (!Path.GetExtension(Output).Equals("." + Format, StringComparison.OrdinalIgnoreCase)) throw new ArgumentException("Expected a ." + Format + " output", nameof(output));
         if (File.Exists(Output) || Directory.Exists(Output)) throw new IOException("Package output already exists: " + Output);
         if (File.Exists(Workspace) || Directory.Exists(Workspace)) throw new IOException("Package workspace already exists: " + Workspace);
         using FileStream input = File.OpenRead(InputElf);
@@ -45,8 +54,9 @@ public sealed class Ps5Package
             "package", "--target", "ps5", "--project", ProjectDirectory,
             "--input", InputElf, "--app0", App0,
             "--param", Path.Combine(App0, "sce_sys", "param.json"),
-            "--output", Output, "--workspace", Workspace, "--format", "ffpfsc"
+            "--output", Output, "--workspace", Workspace, "--format", Format
         };
+        if (Format == "pkg") arguments.AddRange(new[] { "--deps", sdk.Dependencies });
         return new ToolCommand(sdk.Executable, ProjectDirectory, arguments);
     }
 

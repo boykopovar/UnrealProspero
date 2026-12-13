@@ -53,10 +53,10 @@ public abstract partial class UnrealProsperoPlatform
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             File.Copy(file, destination);
         }
-        string image = Path.Combine(work, "application.ffpfsc");
+        string image = Path.Combine(work, "application." + Ps5Package.ReadFormat(metadata));
         Ps5Package package = new(metadata, stagedElf, app0, image, Path.Combine(work, "package"));
         package.BuildAsync(sdk, CancellationToken.None).GetAwaiter().GetResult();
-        File.Move(image, context.StageDirectory.FullName + ".ffpfsc", true);
+        File.Move(image, context.StageDirectory.FullName + "." + package.Format, true);
     }
 
     public override void GetFilesToArchive(ProjectParams parameters, DeploymentContext context)
@@ -66,7 +66,8 @@ public abstract partial class UnrealProsperoPlatform
             base.GetFilesToArchive(parameters, context);
             return;
         }
-        string image = SdkInstallation.RequireFile(context.StageDirectory.FullName + ".ffpfsc");
+        string metadata = Path.Combine(parameters.RawProjectPath.Directory.FullName, "Build/UnrealProspero");
+        string image = SdkInstallation.RequireFile(context.StageDirectory.FullName + "." + Ps5Package.ReadFormat(metadata));
         context.ArchiveFiles(Path.GetDirectoryName(image)!, Path.GetFileName(image), false);
     }
 }
