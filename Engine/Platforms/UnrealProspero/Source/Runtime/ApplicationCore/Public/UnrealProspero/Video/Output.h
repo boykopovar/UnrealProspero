@@ -18,6 +18,8 @@ namespace UnrealProspero::Video
         Output& operator=(const Output&) = delete;
         int GetHandle() const;
         VideoOutResolutionStatus GetResolution() const;
+        VideoOutOutputStatus GetOutputStatus() const;
+        bool IsHdrActive() const;
         void SetFlipRate(int rate);
         void ConfigureHighRefresh();
         void WaitVblank();

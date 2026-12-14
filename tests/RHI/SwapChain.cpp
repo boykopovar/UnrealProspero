@@ -17,12 +17,15 @@ int main()
     if (UnrealProspero::Video::Output::AcquirePrimary() != output) throw std::runtime_error("Primary video output was opened more than once");
     const auto resolution = output->GetResolution();
     if (resolution.fullWidth == 0 || resolution.fullHeight == 0 || resolution.paneWidth == 0 || resolution.paneHeight == 0) throw std::runtime_error("Primary video output reported an empty mode");
+    const auto outputStatus = output->GetOutputStatus();
+    if (outputStatus.dynamicRange != 1 && outputStatus.dynamicRange != 2) throw std::runtime_error("Primary video output reported an invalid dynamic range");
     const auto outputHandle = output->GetHandle();
     SwapChain chain(output, 259, 137, TextureFormat::Bgra8Unorm, 2);
-    if (chain.GetHandle() != outputHandle) throw std::runtime_error("Swap chain did not retain the provided video output");
-    for (const auto format : {TextureFormat::Bgra8Unorm, TextureFormat::Rgba8Unorm, TextureFormat::Bgra8Srgb, TextureFormat::Rgba8Srgb})
+    if (chain.GetHandle() != outputHandle || chain.IsHdr()) throw std::runtime_error("Swap chain did not retain the provided video output");
+    for (const auto format : {TextureFormat::Bgra8Unorm, TextureFormat::Rgba8Unorm, TextureFormat::Bgra8Srgb, TextureFormat::Rgba8Srgb, TextureFormat::Rgb10A2Unorm})
     {
         chain.Resize(259, 137, format);
+        if (chain.IsHdr()) throw std::runtime_error("SDR resize enabled HDR mode");
         bool rejected = false;
         try { chain.Present(1); }
         catch (const std::logic_error&) { rejected = true; }
@@ -61,7 +64,25 @@ int main()
     }
     static_cast<void>(chain.Acquire());
     chain.Discard();
+    bool hdrFormatRejected = false;
+    try { chain.Resize(131, 79, TextureFormat::Bgra8Unorm, true); }
+    catch (const std::invalid_argument&) { hdrFormatRejected = true; }
+    if (!hdrFormatRejected || chain.IsHdr()) throw std::runtime_error("HDR swap chain accepted a non-10-bit format");
+    chain.Resize(131, 79, TextureFormat::Rgb10A2Unorm, true);
+    if (!chain.IsHdr()) throw std::runtime_error("HDR resize did not enable HDR mode");
+    {
+        const auto hdrBuffer = chain.Acquire();
+        BufferAllocation fenceStorage(8, 2);
+        auto& fence = *std::construct_at(static_cast<std::uint64_t*>(fenceStorage.Data()), 0);
+        CommandStorage storage(65536, 2);
+        auto& commands = storage.Get();
+        sceAgcDcbContextStateOp(&commands, 0);
+        WriteColorClear(commands, *hdrBuffer, {0.5f, 0.25f, 0.75f, 1.0f});
+        SubmitAndWait(commands, fence, 1, 10000000);
+        chain.Present(1);
+    }
     chain.Resize(131, 79, TextureFormat::Bgra8Unorm);
+    if (chain.IsHdr()) throw std::runtime_error("SDR resize did not clear HDR mode");
     chain.Close();
     chain.Close();
     bool rejected = false;

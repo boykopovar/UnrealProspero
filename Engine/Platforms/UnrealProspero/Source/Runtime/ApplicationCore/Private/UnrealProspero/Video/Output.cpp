@@ -102,6 +102,18 @@ namespace UnrealProspero::Video
         return status;
     }
 
+    VideoOutOutputStatus Output::GetOutputStatus() const
+    {
+        VideoOutOutputStatus status{};
+        Kernel::CheckResult(sceVideoOutGetOutputStatus(GetHandle(), &status), "sceVideoOutGetOutputStatus");
+        return status;
+    }
+
+    bool Output::IsHdrActive() const
+    {
+        return GetOutputStatus().dynamicRange == 2;
+    }
+
     void Output::SetFlipRate(int rate)
     {
         if (rate < 0 || rate > 2) throw std::invalid_argument("Invalid video flip rate");

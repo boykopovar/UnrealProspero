@@ -13,8 +13,8 @@ namespace UnrealProspero::RHI
     {
     public:
         static constexpr std::size_t BufferCount = 4;
-        SwapChain(std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh);
-        SwapChain(std::shared_ptr<Video::Output> output, std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh);
+        SwapChain(std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh, bool hdr = false);
+        SwapChain(std::shared_ptr<Video::Output> output, std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh, bool hdr = false);
         ~SwapChain() noexcept(false);
         SwapChain(const SwapChain&) = delete;
         SwapChain& operator=(const SwapChain&) = delete;
@@ -23,14 +23,16 @@ namespace UnrealProspero::RHI
         void Present(CommandBuffer& commands, int mode);
         void Discard();
         void ConfigureHighRefresh();
-        void Resize(std::uint32_t width, std::uint32_t height, TextureFormat format);
+        void Resize(std::uint32_t width, std::uint32_t height, TextureFormat format, bool hdr = false);
         void Close();
         int GetHandle() const;
         std::uint32_t GetBufferIndex() const;
+        bool IsHdr() const;
+        bool IsOutputHdrActive() const;
 
     private:
         using Buffers = std::array<std::shared_ptr<Texture2D>, BufferCount>;
-        static Buffers createBuffers(std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh);
+        static Buffers createBuffers(std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh, bool hdr);
         void registerBuffers();
         void drain();
         void requireOpen() const;
@@ -59,6 +61,7 @@ namespace UnrealProspero::RHI
         std::uint32_t addressHigh;
         std::uint32_t bufferIndex = 0;
         std::int64_t sequence = 0;
+        bool hdr = false;
         bool acquired = false;
         bool registered = false;
         bool closed = false;

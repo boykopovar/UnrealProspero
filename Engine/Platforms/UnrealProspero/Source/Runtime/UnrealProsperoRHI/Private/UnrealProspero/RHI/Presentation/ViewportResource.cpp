@@ -1,6 +1,7 @@
 #include "UnrealProspero/RHI/Presentation/ViewportResource.h"
 #include "Misc/ScopeLock.h"
 #include "HAL/IConsoleManager.h"
+#include "HDRHelper.h"
 #include "UnrealProspero/Windowing/Window.h"
 #include <stdexcept>
 #include <string>
@@ -29,8 +30,9 @@ namespace UnrealProspero::RHI
         auto output = window.GetOutput();
         auto visible = window.CaptureVisibility();
         const auto chosenFormat = format == PF_Unknown ? PF_B8G8R8A8 : format;
+        const bool hdr = chosenFormat == PF_A2B10G10R10 && IsHDREnabled() && output->IsHdrActive();
         auto mutex = std::make_unique<FCriticalSection>();
-        auto chain = std::make_shared<SwapChain>(std::move(output), width, height, storageFormat(chosenFormat), addressHigh);
+        auto chain = std::make_shared<SwapChain>(std::move(output), width, height, storageFormat(chosenFormat), addressHigh, hdr);
         return new ViewportResource(windowHandle, target, chosenFormat, std::move(visible), std::move(chain), std::move(mutex));
     }
 
@@ -57,7 +59,7 @@ namespace UnrealProspero::RHI
         auto& buffer = backBuffers[chain->GetBufferIndex()];
         if (!buffer)
         {
-            const auto description = FRHITextureCreateDesc::Create2D(TEXT("UnrealProsperoBackBuffer"), static_cast<int32>(storage->GetWidth()), static_cast<int32>(storage->GetHeight()), format).SetFlags(ETextureCreateFlags::RenderTargetable | ETextureCreateFlags::ShaderResource | ETextureCreateFlags::Presentable).SetInitialState(ERHIAccess::Present);
+            const auto description = FRHITextureCreateDesc::Create2D(TEXT("UnrealProsperoBackBuffer"), static_cast<int32>(storage->GetWidth()), static_cast<int32>(storage->GetHeight()), format).SetFlags(ETextureCreateFlags::RenderTargetable | ETextureCreateFlags::ShaderResource | ETextureCreateFlags::UAV | ETextureCreateFlags::Presentable).SetInitialState(ERHIAccess::Present);
             buffer = new TextureResource(description, storage);
         }
         return buffer.GetReference();
@@ -77,8 +79,9 @@ namespace UnrealProspero::RHI
         validateMode(fullscreen, target);
         const auto chosenFormat = nextFormat == PF_Unknown ? format : nextFormat;
         const auto nativeFormat = storageFormat(chosenFormat);
+        const bool hdr = chosenFormat == PF_A2B10G10R10 && IsHDREnabled() && chain->IsOutputHdrActive();
         chain->Discard();
-        chain->Resize(width, height, nativeFormat);
+        chain->Resize(width, height, nativeFormat, hdr);
         for (auto& buffer : backBuffers) buffer.SafeRelease();
         format = chosenFormat;
     }

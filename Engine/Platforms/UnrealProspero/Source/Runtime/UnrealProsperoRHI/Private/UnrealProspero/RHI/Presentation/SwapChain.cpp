@@ -14,8 +14,13 @@ namespace UnrealProspero::RHI
 {
     namespace
     {
-        std::uint64_t pixelFormat(TextureFormat format)
+        std::uint64_t pixelFormat(TextureFormat format, bool hdr)
         {
+            if (hdr)
+            {
+                if (format == TextureFormat::Rgb10A2Unorm) return 0x8100070422000000ull;
+                throw std::invalid_argument("HDR swap chain requires Rgb10A2Unorm format");
+            }
             switch (format)
             {
             case TextureFormat::Bgra8Unorm:
@@ -28,17 +33,17 @@ namespace UnrealProspero::RHI
         }
     }
 
-    SwapChain::Buffers SwapChain::createBuffers(std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh)
+    SwapChain::Buffers SwapChain::createBuffers(std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh, bool hdr)
     {
-        static_cast<void>(pixelFormat(format));
+        static_cast<void>(pixelFormat(format, hdr));
         Buffers result;
         for (auto& buffer : result) buffer = std::make_shared<Texture2D>(width, height, format, addressHigh, 65536, 1, AllocationUsage::Texture, 1, Texture2DLayout::RenderTarget64K);
         return result;
     }
 
-    SwapChain::SwapChain(std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh) : SwapChain(std::make_shared<Video::Output>(), width, height, format, addressHigh) {}
+    SwapChain::SwapChain(std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh, bool hdr) : SwapChain(std::make_shared<Video::Output>(), width, height, format, addressHigh, hdr) {}
 
-    SwapChain::SwapChain(std::shared_ptr<Video::Output> output, std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh) : buffers(createBuffers(width, height, format, addressHigh)), output(std::move(output)), addressHigh(addressHigh)
+    SwapChain::SwapChain(std::shared_ptr<Video::Output> output, std::uint32_t width, std::uint32_t height, TextureFormat format, std::uint32_t addressHigh, bool hdr) : buffers(createBuffers(width, height, format, addressHigh, hdr)), output(std::move(output)), addressHigh(addressHigh), hdr(hdr)
     {
         if (!this->output) throw std::invalid_argument("Swap chain requires a video output");
         static_cast<void>(this->output->GetHandle());
@@ -51,7 +56,7 @@ namespace UnrealProspero::RHI
     {
         VideoOutBufferAttribute2 attribute{};
         const auto& first = *buffers[0];
-        sceVideoOutSetBufferAttribute2(&attribute, pixelFormat(first.GetFormat()), 0, first.GetWidth(), first.GetHeight(), 0, 0, 0);
+        sceVideoOutSetBufferAttribute2(&attribute, pixelFormat(first.GetFormat(), hdr), 0, first.GetWidth(), first.GetHeight(), 0, 0, 0);
         std::array<VideoOutBuffers, BufferCount> addresses{};
         for (std::size_t index = 0; index < buffers.size(); ++index) addresses[index].data = buffers[index]->GetStorage().Data();
         output->RegisterBuffers(0, 0, addresses, attribute, 0);
@@ -136,11 +141,11 @@ namespace UnrealProspero::RHI
         for (std::size_t index = 0; index < buffers.size(); ++index) output->WaitForBufferRelease(static_cast<int>(index), 5000000000ull);
     }
 
-    void SwapChain::Resize(std::uint32_t width, std::uint32_t height, TextureFormat format)
+    void SwapChain::Resize(std::uint32_t width, std::uint32_t height, TextureFormat format, bool nextHdr)
     {
         requireOpen();
         if (acquired) throw std::logic_error("Cannot resize an acquired swap chain frame");
-        auto replacement = createBuffers(width, height, format, addressHigh);
+        auto replacement = createBuffers(width, height, format, addressHigh, nextHdr);
         try
         {
             drain();
@@ -148,6 +153,7 @@ namespace UnrealProspero::RHI
             registered = false;
             buffers = std::move(replacement);
             bufferIndex = 0;
+            hdr = nextHdr;
             registerBuffers();
         }
         catch (...)
@@ -174,4 +180,6 @@ namespace UnrealProspero::RHI
 
     int SwapChain::GetHandle() const { requireOpen(); return output->GetHandle(); }
     std::uint32_t SwapChain::GetBufferIndex() const { requireOpen(); return bufferIndex; }
+    bool SwapChain::IsHdr() const { requireOpen(); return hdr; }
+    bool SwapChain::IsOutputHdrActive() const { requireOpen(); return output->IsHdrActive(); }
 }
