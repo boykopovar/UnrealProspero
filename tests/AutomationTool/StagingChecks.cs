@@ -26,7 +26,7 @@ internal sealed class StagingChecks : BuildCommand
         initialize.Invoke(null, null);
         PlatformExports.Initialize(Array.Empty<string>(), NullLogger.Instance);
         SdkInstallation sdk = new(sdkRoot, dependencies);
-        foreach (UnrealTargetPlatform platformType in new[] { UnrealTargetPlatform.AnyPS5 })
+        foreach (UnrealTargetPlatform platformType in new[] { UnrealTargetPlatform.AdkPS5 })
         {
             Platform platform = Platform.GetPlatform(platformType);
             string projectDirectory = Path.Combine(output, platformType.ToString(), "StagingProbe");
@@ -60,7 +60,7 @@ internal sealed class StagingChecks : BuildCommand
                 StagedFileReference staged = context.GetStagedFileLocation(input);
                 if (!context.FilesToStage.NonUFSFiles.TryGetValue(staged, out FileReference? recorded) || recorded != input) throw new InvalidOperationException("Missing staged runtime file: " + file);
             }
-            StagedFileReference metadataPath = new(platformType == UnrealTargetPlatform.AnyPS5 ? "sce_sys/param.json" : "app0/sce_sys/param.json");
+            StagedFileReference metadataPath = new(platformType == UnrealTargetPlatform.AdkPS5 ? "sce_sys/param.json" : "app0/sce_sys/param.json");
             if (!context.FilesToStage.NonUFSFiles.ContainsKey(metadataPath)) throw new InvalidOperationException("Application metadata is missing from the runtime mount path");
             foreach (var file in context.FilesToStage.NonUFSFiles)
             {
@@ -68,14 +68,14 @@ internal sealed class StagingChecks : BuildCommand
                 Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
                 File.Copy(file.Value.FullName, destination);
             }
-            if (platformType == UnrealTargetPlatform.AnyPS5)
+            if (platformType == UnrealTargetPlatform.AdkPS5)
             {
                 string commandLine = Path.Combine(context.StageDirectory.FullName, "UECommandLine.txt");
                 File.WriteAllText(commandLine, context.ProjectArgForCommandLines);
             }
             platform.Package(parameters, context, 0);
             platform.GetFilesToArchive(parameters, context);
-            if (platformType == UnrealTargetPlatform.AnyPS5)
+            if (platformType == UnrealTargetPlatform.AdkPS5)
             {
                 string image = context.StageDirectory.FullName + ".ffpfsc";
                 if (new FileInfo(image).Length == 0 || context.ArchivedFiles.Count != 1 || new FileReference(context.ArchivedFiles.Keys.Single()) != new FileReference(image)) throw new InvalidOperationException("PS5 archive does not contain its image");

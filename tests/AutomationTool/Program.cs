@@ -10,10 +10,10 @@ internal static class Program
     private static void Main(string[] args)
     {
         MethodInfo initialize = typeof(Platform).GetMethod("InitializePlatforms", BindingFlags.Static | BindingFlags.NonPublic) ?? throw new MissingMethodException("AutomationTool platform discovery is unavailable");
-        initialize.Invoke(null, new object[] { new HashSet<Assembly> { typeof(AnyPS5Platform).Assembly } });
+        initialize.Invoke(null, new object[] { new HashSet<Assembly> { typeof(AdkPS5Platform).Assembly } });
         (UnrealTargetPlatform Platform, Type Implementation, string Extension)[] targets =
         {
-            (UnrealTargetPlatform.AnyPS5, typeof(AnyPS5Platform), ".elf")
+            (UnrealTargetPlatform.AdkPS5, typeof(AdkPS5Platform), ".elf")
         };
         foreach (var target in targets)
         {

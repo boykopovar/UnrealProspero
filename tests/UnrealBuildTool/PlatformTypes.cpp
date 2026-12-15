@@ -29,11 +29,11 @@ using Ps5Properties = TUnrealProsperoPlatformProperties<EUnrealProsperoTarget::P
 using ServerProperties = TUnrealProsperoPlatformProperties<EUnrealProsperoTarget::Ps5, true>;
 using ClientProperties = TUnrealProsperoPlatformProperties<EUnrealProsperoTarget::Ps5, false, true>;
 
-static_assert(std::string_view(Ps5Properties::PlatformName()) == "AnyPS5");
-static_assert(std::string_view(ServerProperties::PlatformName()) == "AnyPS5Server");
-static_assert(std::string_view(ClientProperties::PlatformName()) == "AnyPS5Client");
-static_assert(std::string_view(ServerProperties::IniPlatformName()) == "AnyPS5");
-static_assert(std::string_view(ClientProperties::IniPlatformName()) == "AnyPS5");
+static_assert(std::string_view(Ps5Properties::PlatformName()) == "AdkPS5");
+static_assert(std::string_view(ServerProperties::PlatformName()) == "AdkPS5Server");
+static_assert(std::string_view(ClientProperties::PlatformName()) == "AdkPS5Client");
+static_assert(std::string_view(ServerProperties::IniPlatformName()) == "AdkPS5");
+static_assert(std::string_view(ClientProperties::IniPlatformName()) == "AdkPS5");
 static_assert(!Ps5Properties::SupportsWindowedMode());
 static_assert(!Ps5Properties::SupportsMultipleGameInstances());
 static_assert(!Ps5Properties::HasFixedResolution());
@@ -52,7 +52,7 @@ static_assert(!FPlatformProperties::SupportsBuildTarget(EBuildTargetType::Unknow
 static_assert(FPlatformProperties::GetMaxSupportedVirtualMemoryAlignment() == 16384);
 
 static_assert(sizeof(long) == 8);
-static_assert(std::string_view(FPlatformProperties::IniPlatformName()) == "AnyPS5");
+static_assert(std::string_view(FPlatformProperties::IniPlatformName()) == "AdkPS5");
 
 static_assert(std::is_base_of_v<FEvent, FUnrealProsperoEvent>);
 static_assert(!std::is_abstract_v<FUnrealProsperoEvent>);
