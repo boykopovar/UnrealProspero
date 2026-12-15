@@ -5,7 +5,7 @@ public sealed class Sockets_UnrealProspero : Sockets
 {
     public Sockets_UnrealProspero(ReadOnlyTargetRules target) : base(target)
     {
-        if (target.Platform != UnrealTargetPlatform.AnyPS5)
+        if (target.Platform != UnrealTargetPlatform.AdkPS5)
         {
             return;
         }

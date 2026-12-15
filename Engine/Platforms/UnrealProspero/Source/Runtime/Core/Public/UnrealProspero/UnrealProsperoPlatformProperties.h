@@ -24,7 +24,7 @@ struct TUnrealProsperoPlatformProperties : FGenericPlatformProperties
 
     static constexpr const char* IniPlatformName()
     {
-        return "AnyPS5";
+        return "AdkPS5";
     }
 
     static constexpr const char* PlatformName()

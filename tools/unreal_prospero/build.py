@@ -7,7 +7,7 @@ from .process import require_tool, run
 from .compiler_cache import run_ubt
 
 
-HOST_MODULES = ('BuildSettings', 'RHI', 'UnrealProsperoShaderCommon', 'UnrealProsperoShaderCompiler', 'UnrealProsperoShaderFormat', 'UnrealProsperoShaderCooker', 'UnrealProsperoTargetPlatformCommon', 'AnyPS5TargetPlatform', 'AnyPS5TargetPlatformSettings', 'AnyPS5TargetPlatformControls')
+HOST_MODULES = ('BuildSettings', 'RHI', 'UnrealProsperoShaderCommon', 'UnrealProsperoShaderCompiler', 'UnrealProsperoShaderFormat', 'UnrealProsperoShaderCooker', 'UnrealProsperoTargetPlatformCommon', 'AdkPS5TargetPlatform', 'AdkPS5TargetPlatformSettings', 'AdkPS5TargetPlatformControls')
 
 
 def require_dotnet(engine, executable):

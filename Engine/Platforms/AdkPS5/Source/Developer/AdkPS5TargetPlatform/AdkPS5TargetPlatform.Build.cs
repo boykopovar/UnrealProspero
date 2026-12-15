@@ -1,12 +1,11 @@
 using UnrealBuildTool;
 
-public class AnyPS5TargetPlatformSettings : ModuleRules
+public class AdkPS5TargetPlatform : ModuleRules
 {
-    public AnyPS5TargetPlatformSettings(ReadOnlyTargetRules target) : base(target)
+    public AdkPS5TargetPlatform(ReadOnlyTargetRules target) : base(target)
     {
         CppStandard = CppStandardVersion.Cpp20;
         bEnableExceptions = true;
         PrivateDependencyModuleNames.AddRange(new[] { "Core", "TargetPlatform", "UnrealProsperoTargetPlatformCommon" });
-        if (target.bCompileAgainstEngine) PrivateDependencyModuleNames.Add("Engine");
     }
 }

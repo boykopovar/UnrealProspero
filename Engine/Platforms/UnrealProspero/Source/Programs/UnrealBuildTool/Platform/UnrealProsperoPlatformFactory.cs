@@ -11,7 +11,7 @@ internal abstract class UnrealProsperoPlatformFactory : UEBuildPlatformFactory
     }
 }
 
-internal sealed class AnyPS5PlatformFactory : UnrealProsperoPlatformFactory
+internal sealed class AdkPS5PlatformFactory : UnrealProsperoPlatformFactory
 {
-    public override UnrealTargetPlatform TargetPlatform => UnrealTargetPlatform.AnyPS5;
+    public override UnrealTargetPlatform TargetPlatform => UnrealTargetPlatform.AdkPS5;
 }

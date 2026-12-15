@@ -3,4 +3,4 @@
 
 using UnrealProsperoPlatformModule = UnrealProspero::Cook::PlatformModule;
 
-IMPLEMENT_MODULE(UnrealProsperoPlatformModule, AnyPS5TargetPlatform)
+IMPLEMENT_MODULE(UnrealProsperoPlatformModule, AdkPS5TargetPlatform)

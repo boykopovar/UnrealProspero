@@ -13,7 +13,7 @@ namespace UnrealProspero::Shader
 {
     namespace
     {
-        const FName ps5Format(TEXT("SF_AGC_ANYPS5"));
+        const FName ps5Format(TEXT("SF_AGC_ADKPS5"));
 
         AgcTarget getTarget(FName format)
         {

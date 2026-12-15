@@ -33,10 +33,10 @@ def source_files(root, source_checkout):
     return result
 
 
-def platform_destination(engine, name):
+def platform_destination(engine, name, allow_legacy=False):
     path = contained_path(engine, name)
     relative = path.relative_to(engine).parts
-    if len(relative) < 4 or relative[:2] != ('Engine', 'Platforms') or relative[2] not in PLATFORMS:
+    if len(relative) < 4 or relative[:2] != ('Engine', 'Platforms') or (relative[2] not in PLATFORMS and not (allow_legacy and relative[2] == 'AnyPS5')):
         raise ValueError(f'Package file is outside the extension platforms: {name}')
     return path
 
@@ -73,7 +73,7 @@ def install_files(root, engine, files, additional_sources=None):
         interrupted = document['pending']
     current = {}
     for name in previous.keys() | interrupted.keys():
-        path = platform_destination(engine, name)
+        path = platform_destination(engine, name, allow_legacy=True)
         if path.exists():
             expected = {collection[name] for collection in (previous, interrupted) if name in collection}
             if not path.is_file() or digest(path) not in expected:
@@ -85,7 +85,7 @@ def install_files(root, engine, files, additional_sources=None):
             raise ValueError(f'Existing file is not owned by this installer: {name}')
     write_state(state, current, files)
     for name in sorted(current.keys() - files.keys()):
-        path = platform_destination(engine, name)
+        path = platform_destination(engine, name, allow_legacy=True)
         if path.exists():
             path.unlink()
     for name, expected in files.items():

@@ -44,33 +44,33 @@ class Ports:
         zlib = source / 'zlib/1.3'
         png = source / 'libPNG/libPNG-1.6.44'
         self.build('Blake3', destination / 'BLAKE3/1.3.1', {'BLAKE3_SOURCE_DIRECTORY': source / 'BLAKE3/1.3.1/c'})
-        self.move_library(destination / 'BLAKE3/1.3.1/lib/libBLAKE3.a', destination / 'BLAKE3/1.3.1/lib/AnyPS5/libBLAKE3.a')
+        self.move_library(destination / 'BLAKE3/1.3.1/lib/libBLAKE3.a', destination / 'BLAKE3/1.3.1/lib/AdkPS5/libBLAKE3.a')
         self.build('Zlib', destination / 'zlib/1.3', {'ZLIB_SOURCE_DIRECTORY': zlib})
-        self.move_library(destination / 'zlib/1.3/lib/libz.a', destination / 'zlib/1.3/lib/AnyPS5/libz.a')
+        self.move_library(destination / 'zlib/1.3/lib/libz.a', destination / 'zlib/1.3/lib/AdkPS5/libz.a')
         self.build('LibPng', destination / 'libPNG/libPNG-1.6.44', {'PNG_SOURCE_DIRECTORY': png, 'ZLIB_SOURCE_DIRECTORY': zlib})
-        self.move_library(destination / 'libPNG/libPNG-1.6.44/lib/libpng.a', destination / 'libPNG/libPNG-1.6.44/lib/AnyPS5/libpng.a')
+        self.move_library(destination / 'libPNG/libPNG-1.6.44/lib/libpng.a', destination / 'libPNG/libPNG-1.6.44/lib/AdkPS5/libpng.a')
         self.build('ICU', destination / 'ICU/icu4c-64_1', {'ICU_SOURCE_DIRECTORY': source / 'ICU/icu4c-64_1/source'})
-        self.move_library(destination / 'ICU/icu4c-64_1/lib/libicu.a', destination / 'ICU/icu4c-64_1/lib/AnyPS5/libicu.a')
+        self.move_library(destination / 'ICU/icu4c-64_1/lib/libicu.a', destination / 'ICU/icu4c-64_1/lib/AdkPS5/libicu.a')
 
     def font_ports(self):
         source = self.third_party
         destination = self.platform / 'Source/ThirdParty'
         zlib = source / 'zlib/1.3'
         png = source / 'libPNG/libPNG-1.6.44'
-        freetype = destination / 'FreeType2/FreeType2-2.14.1/AnyPS5'
-        self.build('FreeType', freetype, {'FREETYPE_SOURCE_DIRECTORY': source / 'FreeType2/FreeType2-2.14.1', 'PNG_PNG_INCLUDE_DIR': png, 'PNG_LIBRARY': destination / 'libPNG/libPNG-1.6.44/lib/AnyPS5/libpng.a', 'ZLIB_INCLUDE_DIR': zlib, 'ZLIB_LIBRARY': destination / 'zlib/1.3/lib/AnyPS5/libz.a'})
+        freetype = destination / 'FreeType2/FreeType2-2.14.1/AdkPS5'
+        self.build('FreeType', freetype, {'FREETYPE_SOURCE_DIRECTORY': source / 'FreeType2/FreeType2-2.14.1', 'PNG_PNG_INCLUDE_DIR': png, 'PNG_LIBRARY': destination / 'libPNG/libPNG-1.6.44/lib/AdkPS5/libpng.a', 'ZLIB_INCLUDE_DIR': zlib, 'ZLIB_LIBRARY': destination / 'zlib/1.3/lib/AdkPS5/libz.a'})
         self.build('HarfBuzz', destination / 'HarfBuzz/harfbuzz-2.4.0', {'HARFBUZZ_SOURCE_DIRECTORY': source / 'HarfBuzz/harfbuzz-2.4.0/src', 'FREETYPE_INCLUDE_DIRECTORY': freetype / 'include/freetype2', 'ICU_INCLUDE_DIRECTORY': source / 'ICU/icu4c-64_1/include'})
-        self.move_library(destination / 'HarfBuzz/harfbuzz-2.4.0/lib/libharfbuzz.a', destination / 'HarfBuzz/harfbuzz-2.4.0/lib/AnyPS5/libharfbuzz.a')
+        self.move_library(destination / 'HarfBuzz/harfbuzz-2.4.0/lib/libharfbuzz.a', destination / 'HarfBuzz/harfbuzz-2.4.0/lib/AdkPS5/libharfbuzz.a')
 
     def media_ports(self):
         source = self.third_party
         destination = self.platform / 'Source/ThirdParty'
         self.build('MikkTSpace', destination / 'MikkTSpace', {'MIKKTSPACE_SOURCE_DIRECTORY': source / 'MikkTSpace'})
-        self.move_library(destination / 'MikkTSpace/lib/libMikkTSpace.a', destination / 'MikkTSpace/lib/AnyPS5/libMikkTSpace.a')
-        self.build('Opus', destination / 'libOpus/opus-1.1/AnyPS5', {'OPUS_SOURCE_DIRECTORY': source / 'libOpus/opus-1.1'})
+        self.move_library(destination / 'MikkTSpace/lib/libMikkTSpace.a', destination / 'MikkTSpace/lib/AdkPS5/libMikkTSpace.a')
+        self.build('Opus', destination / 'libOpus/opus-1.1/AdkPS5', {'OPUS_SOURCE_DIRECTORY': source / 'libOpus/opus-1.1'})
         audio = {'OGG_SOURCE_DIRECTORY': source / 'Ogg/libogg-1.2.2', 'VORBIS_SOURCE_DIRECTORY': source / 'Vorbis/libvorbis-1.3.2'}
-        self.build('OggVorbis', destination / 'Ogg/libogg-1.2.2/AnyPS5', audio, 'Ogg')
-        run([self.cmake, '--install', self.work / 'OggVorbis', '--prefix', destination / 'Vorbis/libvorbis-1.3.2/AnyPS5', '--component', 'Vorbis'], self.root, self.work, self.work / 'logs/Vorbis-install.log')
+        self.build('OggVorbis', destination / 'Ogg/libogg-1.2.2/AdkPS5', audio, 'Ogg')
+        run([self.cmake, '--install', self.work / 'OggVorbis', '--prefix', destination / 'Vorbis/libvorbis-1.3.2/AdkPS5', '--component', 'Vorbis'], self.root, self.work, self.work / 'logs/Vorbis-install.log')
 
     @staticmethod
     def move_library(source, destination):
@@ -80,11 +80,11 @@ class Ports:
     def runtime_ports(self):
         runtime = self.engine / 'Engine/Source/Runtime'
         destination = self.platform / 'Source/Runtime'
-        self.build('BinkAudio', destination / 'BinkAudioDecoder/SDK/BinkAudio', {'BINK_AUDIO_SDK_DIRECTORY': runtime / 'BinkAudioDecoder/SDK/BinkAudio', 'BINK_AUDIO_PLATFORM': 'AnyPS5'})
-        self.build('RadAudio', destination / 'RadAudioCodec/SDK', {'RAD_AUDIO_SDK_DIRECTORY': runtime / 'RadAudioCodec/SDK', 'RAD_AUDIO_PLATFORM': 'AnyPS5'})
+        self.build('BinkAudio', destination / 'BinkAudioDecoder/SDK/BinkAudio', {'BINK_AUDIO_SDK_DIRECTORY': runtime / 'BinkAudioDecoder/SDK/BinkAudio', 'BINK_AUDIO_PLATFORM': 'AdkPS5'})
+        self.build('RadAudio', destination / 'RadAudioCodec/SDK', {'RAD_AUDIO_SDK_DIRECTORY': runtime / 'RadAudioCodec/SDK', 'RAD_AUDIO_PLATFORM': 'AdkPS5'})
         for component, source, target in (
-            ('core', runtime / 'OodleDataCompression/Sdks/2.9.16', destination / 'OodleDataCompression/Sdks/2.9.16/lib/AnyPS5'),
-            ('network', self.engine / 'Engine/Plugins/Compression/OodleNetwork/Sdks/2.9.16', self.platform / 'Plugins/Compression/OodleNetwork/Sdks/2.9.16/lib/AnyPS5')
+            ('core', runtime / 'OodleDataCompression/Sdks/2.9.16', destination / 'OodleDataCompression/Sdks/2.9.16/lib/AdkPS5'),
+            ('network', self.engine / 'Engine/Plugins/Compression/OodleNetwork/Sdks/2.9.16', self.platform / 'Plugins/Compression/OodleNetwork/Sdks/2.9.16/lib/AdkPS5')
         ):
             prefix = 'oo2core' if component == 'core' else 'oo2net'
             for debug in (False, True):
@@ -96,12 +96,12 @@ class Ports:
     def network_ports(self):
         specification = versions()
         nghttp2 = checkout(specification['nghttp2'], self.work / 'sources/nghttp2', [], self.work)
-        self.build('Nghttp2', self.platform / 'Source/ThirdParty/nghttp2/AnyPS5', {'NGHTTP2_SOURCE_DIRECTORY': nghttp2})
+        self.build('Nghttp2', self.platform / 'Source/ThirdParty/nghttp2/AdkPS5', {'NGHTTP2_SOURCE_DIRECTORY': nghttp2})
         openssl = checkout(specification['openssl'], self.work / 'sources/openssl', [], self.work)
         prepared = self.work / 'openssl-source'
         shutil.copytree(openssl, prepared, ignore=shutil.ignore_patterns('.git'))
         script = self.root / 'Engine/Platforms/UnrealProspero/Build/OpenSsl/Build.sh'
-        arguments = [require_tool('bash'), script, prepared, self.work / 'openssl-build', self.platform / 'Source/ThirdParty/OpenSSL/AnyPS5', self.dependencies / 'ps5/sysroot', self.dependencies / 'include/anyps5', self.dependencies / 'ps5/anycxx', self.jobs]
+        arguments = [require_tool('bash'), script, prepared, self.work / 'openssl-build', self.platform / 'Source/ThirdParty/OpenSSL/AdkPS5', self.dependencies / 'ps5/sysroot', self.dependencies / 'include/anyps5', self.dependencies / 'ps5/anycxx', self.jobs]
         run([value.as_posix() if isinstance(value, Path) else value for value in arguments], self.root, self.work, self.work / 'logs/OpenSsl-build.log')
 
     def write_manifest(self):

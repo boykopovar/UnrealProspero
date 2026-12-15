@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 
-PLATFORMS = ('AnyPS5', 'UnrealProspero')
+PLATFORMS = ('AdkPS5', 'UnrealProspero')
 
 
 def versions():

@@ -32,7 +32,7 @@ public sealed class UnrealProsperoSettings
         if (Ps5ShaderPlatformIndex < 32 || Ps5ShaderPlatformIndex > 47) throw new InvalidOperationException("UnrealProspero shader index must use UE's static platform range 32..47");
         return target switch
         {
-            Target.Ps5 => new() { Name = "AGC_ANYPS5", Index = Ps5ShaderPlatformIndex },
+            Target.Ps5 => new() { Name = "AGC_ADKPS5", Index = Ps5ShaderPlatformIndex },
             _ => throw new ArgumentOutOfRangeException(nameof(target))
         };
     }

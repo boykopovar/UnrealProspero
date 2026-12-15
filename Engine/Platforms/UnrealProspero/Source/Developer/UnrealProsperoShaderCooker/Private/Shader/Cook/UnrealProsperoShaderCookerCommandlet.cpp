@@ -24,7 +24,7 @@ int32 UUnrealProsperoShaderCookerCommandlet::Main(const FString& parameters)
         if (!FParse::Value(*parameters, TEXT("Source="), source) || !FParse::Value(*parameters, TEXT("Output="), output) || !FParse::Value(*parameters, TEXT("Compiler="), compiler) || !FParse::Value(*parameters, TEXT("WorkingRoot="), workingRoot)) throw std::invalid_argument("Shader finalization requires Source, Output, Compiler and WorkingRoot");
         if (FPaths::IsRelative(source) || FPaths::IsRelative(output) || !IFileManager::Get().DirectoryExists(*source) || !IFileManager::Get().DirectoryExists(*output)) throw std::invalid_argument("Shader archive directories must exist and be absolute");
         TArray<FString> files;
-        const auto pattern = FPaths::Combine(source, TEXT("ShaderArchive-*-SF_AGC_ANYPS5-SP_AGC_ANYPS5.ushaderbytecode"));
+        const auto pattern = FPaths::Combine(source, TEXT("ShaderArchive-*-SF_AGC_ADKPS5-SP_AGC_ADKPS5.ushaderbytecode"));
         IFileManager::Get().FindFiles(files, *pattern, true, false);
         files.Sort();
         if (files.IsEmpty()) throw std::invalid_argument("No PS5 shader source archives were cooked");

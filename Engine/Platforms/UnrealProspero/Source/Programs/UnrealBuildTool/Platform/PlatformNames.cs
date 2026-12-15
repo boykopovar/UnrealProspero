@@ -5,7 +5,7 @@ namespace UnrealBuildTool;
 
 public partial struct UnrealTargetPlatform
 {
-    public static UnrealTargetPlatform AnyPS5 { get; } = FindOrAddByName("AnyPS5");
+    public static UnrealTargetPlatform AdkPS5 { get; } = FindOrAddByName("AdkPS5");
 }
 
 public partial struct UnrealPlatformGroup
@@ -17,7 +17,7 @@ internal static class UnrealProsperoPlatformNames
 {
     public static Target GetTarget(UnrealTargetPlatform platform)
     {
-        if (platform == UnrealTargetPlatform.AnyPS5) return Target.Ps5;
+        if (platform == UnrealTargetPlatform.AdkPS5) return Target.Ps5;
         throw new ArgumentOutOfRangeException(nameof(platform), platform, "Not an UnrealProspero platform");
     }
 }

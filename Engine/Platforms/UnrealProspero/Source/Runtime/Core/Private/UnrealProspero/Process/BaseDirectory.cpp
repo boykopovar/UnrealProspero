@@ -6,7 +6,7 @@
 const TCHAR* FUnrealProsperoPlatformProcess::BaseDir()
 {
 #if UNREALPROSPERO_TARGET_PS5
-    return TEXT("/app0/Engine/Binaries/AnyPS5/");
+    return TEXT("/app0/Engine/Binaries/AdkPS5/");
 #else
     static const auto directory = []
     {

@@ -5,7 +5,7 @@ public sealed class nghttp2_UnrealProspero : nghttp2
 {
     public nghttp2_UnrealProspero(ReadOnlyTargetRules target) : base(target)
     {
-        if (target.Platform != UnrealTargetPlatform.AnyPS5) return;
+        if (target.Platform != UnrealTargetPlatform.AdkPS5) return;
         string directory = Path.Combine(PlatformModuleDirectory, target.Platform.ToString());
         string include = Path.Combine(directory, "include");
         string library = Path.Combine(directory, "lib", "libnghttp2.a");
