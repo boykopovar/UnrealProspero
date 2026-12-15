@@ -30,4 +30,6 @@ It does not include proprietary SDK, firmware or cryptographic keys.
 
 ## License
 
-This project is licensed under the [GNU General Public License version 2 only](LICENSE).
+UnrealProspero source code is licensed under the [MIT License](LICENSE).
+
+Unreal Engine, AnyDevKit and third-party components retain their respective licenses. Release archives include license texts for bundled components.
