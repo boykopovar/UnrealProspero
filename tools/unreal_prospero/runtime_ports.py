@@ -50,7 +50,7 @@ def prepare_runtime_ports(engine, sdk, dependencies, work, cmake, jobs):
     build = work / 'runtime-build' / hashlib.sha256(identity.encode('utf-8')).hexdigest()[:16]
     ports = Ports(engine, sdk, dependencies, build, output, str(cmake), jobs)
     ports.runtime_ports()
-    ports.write_manifest()
+    ports.write_manifest(False)
     manifest = json.loads((output / 'PortsManifest.json').read_text(encoding='utf-8'))
     sources = {}
     for name, expected in manifest['files'].items():

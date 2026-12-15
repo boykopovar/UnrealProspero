@@ -10,7 +10,29 @@ import zipfile
 
 from unreal_prospero.engine import contained_path, versions
 from unreal_prospero.install import digest, source_files
+from unreal_prospero.ports import PORT_LICENSE_NAMES
 from unreal_prospero.runtime_ports import verify_distributed_files
+
+
+SDK_LICENSES = (
+    'sdk/LICENSE',
+    'sdk/share/AnyDevKit/licenses/AnyPS5/LICENSE',
+    'sdk/share/AnyDevKit/licenses/glslang/LICENSE.txt',
+    'sdk/share/AnyDevKit/licenses/json/LICENSE.MIT',
+    'sdk/share/AnyDevKit/licenses/lodepng/LICENSE',
+    'sdk/share/AnyDevKit/licenses/opengnm/LICENSE',
+    'sdk/share/AnyDevKit/licenses/opengnm-psbc/LICENSE',
+    'sdk/share/AnyDevKit/licenses/ps5-nid-map/LICENSE',
+    'sdk/share/AnyDevKit/licenses/SPIRV-Headers/LICENSE',
+    'sdk/share/AnyDevKit/licenses/Vulkan-Headers/Apache-2.0.txt',
+    'sdk/share/AnyDevKit/licenses/Vulkan-Headers/LICENSE.md',
+    'sdk/share/AnyDevKit/licenses/Vulkan-Headers/MIT.txt',
+    'dependencies/AnyPS5-LICENSE',
+    'dependencies/ps5/anycxx/LICENSE.TXT',
+    'dependencies/ps5/anycxx/share/licenses/compiler-rt-LICENSE.TXT',
+    'dependencies/ps5/sysroot/usr/share/doc/libc6-dev/copyright',
+    'dependencies/ps5/sysroot/usr/share/doc/linux-libc-dev/copyright',
+)
 
 
 def copy_tree(source, destination):
@@ -50,6 +72,10 @@ def main():
     port_manifest = json.loads((ports / 'PortsManifest.json').read_text(encoding='utf-8'))
     if port_manifest['schemaVersion'] != 1 or not port_manifest['files']:
         raise ValueError('Invalid PS5 library manifest')
+    required_licenses = {'Engine/Platforms/UnrealProspero/Licenses/' + name for name in PORT_LICENSE_NAMES}
+    missing_licenses = required_licenses.difference(port_manifest['files'])
+    if missing_licenses:
+        raise ValueError('Missing PS5 library license notices: ' + ', '.join(sorted(missing_licenses)))
     verify_distributed_files(port_manifest['files'])
     for name, expected in port_manifest['files'].items():
         if not name.startswith('Engine/Platforms/UnrealProspero/') or name in files:
@@ -61,7 +87,7 @@ def main():
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
     sdk = options.sdk.resolve(strict=True)
-    for required in ('sdk/lib/cmake/AnyDevKit/AnyDevKitConfig.cmake', 'dependencies/dependencies.json'):
+    for required in ('sdk/lib/cmake/AnyDevKit/AnyDevKitConfig.cmake', 'dependencies/dependencies.json', *SDK_LICENSES):
         if not (sdk / required).is_file():
             raise FileNotFoundError(sdk / required)
     copy_tree(sdk, stage / 'Engine/Platforms/UnrealProspero/SDK')

@@ -8,6 +8,20 @@ from .process import require_tool, run
 from .sources import checkout
 
 
+PORT_LICENSES = (
+    ('BLAKE3.txt', 'BLAKE3/1.3.1/LICENSE'),
+    ('FreeType.txt', 'FreeType2/FreeType2-2.14.1/LICENSE.TXT'),
+    ('HarfBuzz.txt', 'Licenses/HarfBuzz_2-4-0_License.txt'),
+    ('ICU.txt', 'ICU/icu4c-64_1/LICENSE'),
+    ('libPNG.txt', 'libPNG/libPNG-1.6.44/LICENSE'),
+    ('MikkTSpace.txt', 'Licenses/MikkTSpace_License.txt'),
+    ('OggVorbis.txt', 'Licenses/OggVorbis1.2.0_License.txt'),
+    ('Opus.txt', 'Licenses/Opus_License.txt'),
+    ('zlib.txt', 'zlib/1.3/LICENSE'),
+)
+PORT_LICENSE_NAMES = tuple(name for name, _ in PORT_LICENSES) + ('nghttp2.txt', 'OpenSSL.txt', 'OggCopyright.txt', 'SpeexResampler.txt', 'VorbisCopyright.txt')
+
+
 class Ports:
     def __init__(self, engine, sdk, dependencies, work, output, cmake, jobs):
         self.engine = engine
@@ -104,8 +118,31 @@ class Ports:
         arguments = [require_tool('bash'), script, prepared, self.work / 'openssl-build', self.platform / 'Source/ThirdParty/OpenSSL/AdkPS5', self.dependencies / 'ps5/sysroot', self.dependencies / 'include/anyps5', self.dependencies / 'ps5/anycxx', self.jobs]
         run([value.as_posix() if isinstance(value, Path) else value for value in arguments], self.root, self.work, self.work / 'logs/OpenSsl-build.log')
 
-    def write_manifest(self):
-        files = {path.relative_to(self.output).as_posix(): digest(path) for path in sorted(self.output.rglob('*')) if path.is_file() and (path.suffix == '.a' or 'include' in path.relative_to(self.output).parts)}
+    def copy_license_notices(self):
+        destination = self.platform / 'Licenses'
+        destination.mkdir(parents=True, exist_ok=True)
+        for name, relative in PORT_LICENSES:
+            shutil.copyfile(self.third_party / relative, destination / name)
+        shutil.copyfile(self.work / 'sources/nghttp2/COPYING', destination / 'nghttp2.txt')
+        shutil.copyfile(self.work / 'sources/openssl/LICENSE.txt', destination / 'OpenSSL.txt')
+        notices = (
+            ('OggCopyright.txt', 'Ogg/libogg-1.2.2/src/framing.c'),
+            ('SpeexResampler.txt', 'libOpus/opus-1.1/speex_resampler/resample.c'),
+            ('VorbisCopyright.txt', 'Vorbis/libvorbis-1.3.2/lib/vorbisfile.c'),
+        )
+        for name, relative in notices:
+            content = (self.third_party / relative).read_bytes()
+            if not content.startswith(b'/*') or b'*/' not in content:
+                raise ValueError('Missing source license notice: ' + relative)
+            notice = content.split(b'*/', 1)[0] + b'*/\n'
+            if name == 'SpeexResampler.txt' and b'Redistribution and use' not in notice:
+                raise ValueError('Incomplete Speex resampler license notice')
+            (destination / name).write_bytes(notice)
+
+    def write_manifest(self, include_license_notices=True):
+        if include_license_notices:
+            self.copy_license_notices()
+        files = {path.relative_to(self.output).as_posix(): digest(path) for path in sorted(self.output.rglob('*')) if path.is_file() and (path.suffix == '.a' or 'include' in path.relative_to(self.output).parts or path.parent == self.platform / 'Licenses')}
         if not files:
             raise ValueError('No PS5 libraries were produced')
         (self.output / 'PortsManifest.json').write_text(json.dumps({'schemaVersion': 1, 'files': files}, indent=2) + '\n', encoding='utf-8')
