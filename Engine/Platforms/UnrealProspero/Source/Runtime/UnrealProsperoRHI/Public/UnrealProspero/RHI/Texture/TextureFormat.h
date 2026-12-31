@@ -45,6 +45,7 @@ namespace UnrealProspero::RHI
         Rg16Unorm,
         R11G11B10Float,
         Rg16Uint,
+        Rg32Uint,
         R16Uint,
         R16Sint,
         A8Unorm
