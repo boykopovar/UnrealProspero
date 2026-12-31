@@ -28,11 +28,10 @@ void FUnrealProsperoPlatformMisc::PromptForRemoteDebugging(bool isEnsure)
 {
 #if !UE_BUILD_SHIPPING
     if (!bShouldPromptForRemoteDebugging || (isEnsure && !bPromptForRemoteDebugOnEnsure)) return;
+    throw std::runtime_error("Remote debugger attachment is not implemented");
 #else
     static_cast<void>(isEnsure);
-    return;
 #endif
-    throw std::runtime_error("Remote debugger attachment is not implemented");
 }
 
 void FUnrealProsperoPlatformMisc::MemoryBarrier()
