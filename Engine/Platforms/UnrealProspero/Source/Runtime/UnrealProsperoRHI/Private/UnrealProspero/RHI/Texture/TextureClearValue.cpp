@@ -132,6 +132,7 @@ namespace UnrealProspero::RHI
             return result;
         }
         if (format == TextureFormat::Rgba32Float || format == TextureFormat::Rgba32Uint) return values;
+        if (format == TextureFormat::Rg32Uint) return {values[0], values[1], values[0], values[1]};
         if (format == TextureFormat::R32Float || format == TextureFormat::R32Uint || format == TextureFormat::R32Sint) result.fill(values[0]);
         else if (format == TextureFormat::R16Uint || format == TextureFormat::R16Sint || format == TextureFormat::Rg16Uint || format == TextureFormat::R16Unorm || format == TextureFormat::Rg16Unorm || format == TextureFormat::Rgba16Unorm || format == TextureFormat::Rgba16Float || format == TextureFormat::Rg16Float || format == TextureFormat::R16Float)
         {

@@ -42,6 +42,7 @@ namespace UnrealProspero::RHI
             FormatMapping{PF_R16G16_UINT, TextureFormat::Rg16Uint, std::nullopt},
             FormatMapping{PF_R32_UINT, TextureFormat::R32Uint, std::nullopt},
             FormatMapping{PF_R32_SINT, TextureFormat::R32Sint, std::nullopt},
+            FormatMapping{PF_R32G32_UINT, TextureFormat::Rg32Uint, std::nullopt},
             FormatMapping{PF_R32_FLOAT, TextureFormat::R32Float, std::nullopt},
             FormatMapping{PF_G16, TextureFormat::R16Unorm, std::nullopt},
             FormatMapping{PF_G16R16, TextureFormat::Rg16Unorm, std::nullopt},
