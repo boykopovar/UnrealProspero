@@ -5,7 +5,6 @@
 #include "UnrealProspero/SaveData/Mount.h"
 #include "UnrealProspero/SaveData/SlotFile.h"
 #include "UnrealProspero/Text/Encoding.h"
-#include "Misc/Base64.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/SecureHash.h"
 #include <algorithm>
@@ -30,9 +29,7 @@ namespace UnrealProspero
         {
             std::array<uint8, 20> hash{};
             FSHA1::HashBuffer(name.data(), name.size(), hash.data());
-            FString encoded = FBase64::Encode(hash.data(), hash.size(), EBase64Mode::UrlSafe);
-            encoded.RemoveFromEnd(TEXT("="));
-            return "ue_" + Text::EncodeUtf8(*encoded);
+            return "ue-" + Text::EncodeUtf8(*BytesToHex(hash.data(), 14));
         }
 
         std::string filePath(const SaveData::Mount& mount)
@@ -87,7 +84,7 @@ namespace UnrealProspero
         TArray<FString> found;
         for (const auto& directory : catalog.List(user))
         {
-            if (!directory.starts_with("ue_")) continue;
+            if (!directory.starts_with("ue-")) continue;
             SaveData::Mount mount(user, directory, 0, resourceSize, SaveData::Mount::Access::ReadOnly);
             const auto name = SaveData::SlotFile::ReadName(filePath(mount));
             if (directoryName(name) != directory) throw std::runtime_error("SaveGame directory does not match its slot name");

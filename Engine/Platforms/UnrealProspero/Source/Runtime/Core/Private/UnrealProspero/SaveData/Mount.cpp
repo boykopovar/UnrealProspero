@@ -2,7 +2,6 @@
 #include "UnrealProspero/Kernel/Result.h"
 #include <algorithm>
 #include <iterator>
-#include <limits>
 #include <stdexcept>
 
 namespace UnrealProspero::SaveData
@@ -21,7 +20,7 @@ namespace UnrealProspero::SaveData
         case Access::ReadWrite: request.mount_mode = 1; break;
         case Access::CreateOrOpen:
             request.blocks = blocks;
-            request.system_blocks = std::numeric_limits<std::uint64_t>::max();
+            request.system_blocks = 0;
             request.mount_mode = 32;
             break;
         default: throw std::invalid_argument("Invalid SaveData mount access");
@@ -78,7 +77,7 @@ namespace UnrealProspero::SaveData
         if (prepared) throw std::logic_error("SaveData transaction is already prepared");
         SaveDataPrepareParam parameters{};
         parameters.resource = resource.GetHandle();
-        parameters.prepare_mode = 2;
+        parameters.prepare_mode = 0;
         Kernel::CheckResult(sceSaveDataPrepare(&result.mount_point, &parameters), "sceSaveDataPrepare");
         prepared = true;
     }
