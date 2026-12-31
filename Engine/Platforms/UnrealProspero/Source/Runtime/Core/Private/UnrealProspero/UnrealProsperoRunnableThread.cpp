@@ -89,6 +89,10 @@ void FUnrealProsperoRunnableThread::run()
     {
         Runnable->Run();
     }
+    catch (const std::exception& error)
+    {
+        UE_LOG(LogCore, Fatal, TEXT("Thread %s failed: %hs"), *ThreadName, error.what());
+    }
     catch (...)
     {
         Runnable->Exit();
